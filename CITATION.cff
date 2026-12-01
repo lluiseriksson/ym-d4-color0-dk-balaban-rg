@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software or formal proofs, please cite it as below."
+title: "ym-d4-color0-dk-balaban-rg: Exact chi=3 4D D4 Color-0 Decimation Breaking 1/pi^2, Douglas-Kazakov Elliptic Limit & Certified Proofs, Action-Barrier Theorem, and 1-Step 4D D4 Non-Abelian Q^OS Balaban RG"
+authors:
+  - family-names: Eriksson
+    given-names: Lluis
+version: 1.0.0
+date-released: 2026-12-01
+license: MIT
+repository-code: "https://github.com/lluiseriksson/ym-d4-color0-dk-balaban-rg"

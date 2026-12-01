@@ -1,0 +1,143 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\geometry{margin=2.4cm}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{falsification}[theorem]{Obstruction / Falsification}
+
+\title{\textbf{Exact $\chi=3$ Color-0 Block Decimation Breaking $1/\pi^2$, the Douglas--Kazakov Elliptic Limit, Universal Single-Scale Barriers, and 1-Step Non-Abelian $Q^{\mathrm{OS}}$ Balaban RG on 4D $D_4$}}
+\author{Lluis Eriksson\\ \texttt{editor@airr.science}}
+\date{December 1, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We advance the non-perturbative and renormalization-group program for four-dimensional $SU(N)$ lattice Yang--Mills theory on the $O(a^2)$ $SO(4)$-isotropic $D_4$ root lattice across three verified pillars.
+First, we prove that the 16-regular triangle-coincidence graph $G_\triangle(D_4)$ has exact chromatic number $\chi = 3$, partitioning all links into three orthogonal $D_2\times D_2$ quadruples $E = I_0 \sqcup I_1 \sqcup I_2$ so that every triangle contains one link of each color. Integrating out Color~0 ($1/3$ of all links) eliminates every $O(e^{-tC_2})$ linear triangle coupling and, via a volume-independent two-step Menz--Otto conditional LSI, pushes the unconditional 4D $D_4$ volume-uniform mass-gap threshold to $\gamma_{\mathrm{block}}^{W,D_4} = 1/16$ ($6\times$ Wilson $\mathbb{Z}^4$) for Wilson $SU(2)$ and $\gamma_{\mathrm{block}}^{\mathrm{HK},D_4}(SU(2)) = 0.134538$ ($12.92\times$ Wilson $\mathbb{Z}^4$, $+32.8\%$ above Douglas--Kazakov $1/\pi^2 = 0.101321$), rising to $1/(9\ln 2) = 0.160299$ at $N\to\infty$. Conversely, we prove that both LSI and Poincar\'e Otto--Reznikoff are rigorously obstructed at $\beta\to\infty$ on any $k\ge 2$ lattice, with frustrated heat-kernel staples localizing on the equatorial sphere $S^2(\sqrt{2})\subset S^3(\sqrt{2})$ with transverse gap $\lambda_1(S^2(\sqrt{2})) = 1$.
+Second, we resolve the all-$N$ heat-kernel Bakry--\'Emery phase diagram: the $SU(5)$ center-overlap miracle is unique ($N_* = 5$, while $\gamma_{\mathrm{center}}(N) = \frac{N}{4\pi^2} + O(1)$), and $\gamma_{\mathrm{BE}}^{\mathrm{HK},D_4}(N)$ converges non-monotonically to the exact Douglas--Kazakov elliptic root $G'_{\mathrm{DK}}(0; A(k_*)) = 48/11$, giving $\gamma_{\mathrm{BE}}^{\mathrm{HK},D_4}(\infty) = 0.09634324560\dots$ ($4.913\%$ below $1/\pi^2$). We upgrade the $SU(2)$ and $SU(3)$ global 3-link BE proofs to zero-gap analytic and certified \texttt{mpmath.iv} proofs (209 Weyl-alcove boxes), and prove the Universal Single-Scale Action-Barrier Theorem $\Delta V \le \frac{\pi^2 N}{48}$ for every smooth 1-link BE class action.
+Third, we perform the first exact 4D non-Abelian 1-step $b=\sqrt{2}$ Balaban RG blocking calculation on infinite 4D $D_4$ under $Q^{\mathrm{OS}}$ and $Q^{\mathrm{sym}}$, proving exact pointwise 1-loop factorization $\Gamma_{\mathrm{fine}} \equiv \Gamma_{\mathrm{UV}}^{(\kappa)} + \Gamma_{\mathrm{coarse}}[H_{\mathrm{eff}}^{(\kappa)}]$ to $10^{-13}$, deriving exact closed-form $\mathbb{Q}$ $O(k_c^4)$ tensors for all $\kappa>0$, verifying a strictly UV- and IR-finite 1-step coupling shift crossing $-b_0\ln 2$ at $\kappa^*\approx 3.55$, uncovering a 1-loop speed-of-light renormalization $\Delta(1/g_E^2)-\Delta(1/g_B^2)$ under $Q^{\mathrm{OS}}$, and establishing exponential multi-step convergence ($n=0..5$).
+All algebraic theorems are formalized in Lean~4.36.0 (\texttt{0 sorry}, \texttt{0 Classical.choice}) and an AST-pure zero-float $\mathbb{Z}/\mathbb{Q}$ verifier. None of these results solves the 4D continuum Yang--Mills Millennium Problem.
+\end{abstract}
+
+\section{Pillar I: Exact $\chi = 3$ Color-0 Decimation and Otto--Reznikoff Obstructions}
+
+\begin{theorem}[Exact Tripartite Link Partition of 4D $D_4$ and Unconditional Color-0 Decimation]\label{thm:color0}
+The 12 positive roots of $D_4$ partition into three mutually orthogonal $D_2\times D_2$ quadruples $E = I_0 \sqcup I_1 \sqcup I_2$:
+\[
+  I_0 = \{(1,\pm 1,0,0),(0,0,1,\pm 1)\},\quad
+  I_1 = \{(1,0,\pm 1,0),(0,1,0,\pm 1)\},\quad
+  I_2 = \{(1,0,0,\pm 1),(0,1,\pm 1,0)\}.
+\]
+Hence $\chi(G_\triangle(D_4)) = 3$, $\alpha(G_\triangle(D_4))/|E| = 1/3$, and every triangular plaquette contains one link from each color. Integrating out $X = U_{I_0}$ eliminates every $O(e^{-tC_2})$ linear triangle term identically, leaving $O(e^{-2tC_2})$ 4-link diamonds in $H_{\mathrm{eff}}(Y)$ on $Y = U_{I_0^c}$. By a volume-independent two-step Menz--Otto conditional LSI (with Schur bound $\|\operatorname{Hess}_{XY} H\|_{\mathrm{op}} \le 8\sqrt{2}\,\mathrm{op}_{\mathrm{mix}}(t)$), marginal Bakry--\'Emery $\operatorname{Ric}_{I_0^c} + \operatorname{Hess}_Y H_{\mathrm{eff}}(Y) > 0$ implies a volume-uniform 4D LSI and mass gap for:
+\begin{itemize}
+  \item \textbf{4D $D_4$ Wilson $SU(2)$ (exact):} $\beta < \frac{1}{4}$, $\gamma < \frac{1}{16} = 0.0625$ ($3\times$ Wilson $D_4$, $6\times$ Wilson $\mathbb{Z}^4$);
+  \item \textbf{4D $D_4$ Heat-Kernel $SU(2)$ (unconditional, flat $\operatorname{Ric}_P = 1$):} $\gamma < 0.134538$ ($12.92\times$ Wilson $\mathbb{Z}^4$, $+32.8\%$ above $1/\pi^2 = 0.101321$); with O'Neill on $I_0^c$ ($1.2935\times$): $\gamma < 0.140846$;
+  \item \textbf{All-$N$ Heat-Kernel Asymptotic ($512 e^{-2tC_2(f)} < 1$):} $\gamma_{\mathrm{block}}^{\mathrm{HK},D_4}(\infty) = \frac{1}{9\ln 2} = 0.160299$ ($15.39\times$ Wilson $\mathbb{Z}^4$, $+58.2\%$ above $1/\pi^2$).
+\end{itemize}
+On 1D coupled Face-$K_4$ and Edge-$K_4$ chains, exact internal-edge convolution yields Wilson $\beta_c = 1$ ($6\times$ boost) and exact Face-$K_4$ spectral gap $\Theta(1) \to 2\ln(2+\sqrt{3}) = 2.633916$.
+\end{theorem}
+
+\begin{falsification}[Pure O'Neill Deficit and Equatorial $S^2(\sqrt{2})$ Otto--Reznikoff Obstruction]
+Pure O'Neill quotienting alone boosts 4D $D_4$ heat-kernel BE by only $+3.2\%$--$+4.3\%$, remaining $1$--$2\%$ below $1/\pi^2$ for $SU(2..5)$. Furthermore, both LSI Otto--Reznikoff ($\beta \ge 3/16$ on $D_4$) and Poincar\'e Otto--Reznikoff fail as $\beta\to\infty$ on every $k\ge 2$ plaquettes/link gauge lattice, even after maximal-tree gauge fixing: under antipodal staples $S_1 = +I, S_2 = -I$, Wilson flattens to Haar ($\lambda_1^{\mathrm{HS}} = 3/2$), while heat-kernel $K_t(U)K_t(-U)$ localizes on the equatorial sphere $S^2(\sqrt{2})\subset S^3(\sqrt{2})$ with transverse angular gap $\lim_{\beta\to\infty}\lambda_{1,\mathrm{ang}}^{\mathrm{HS}} = \lambda_1(S^2(\sqrt{2})) = 1$.
+\end{falsification}
+
+\section{Pillar II: Douglas--Kazakov Elliptic Limit, Zero-Gap Proofs, and Action-Barrier Theorem}
+
+\begin{theorem}[All-$N$ Douglas--Kazakov Limit and Unique $N_*=5$ Center Overlap]\label{thm:dk}
+Via exact $U(N)$ Hermite-preconditioned determinantal $Q$-projection ($N = 2..160$) and exact Poisson--Laguerre asymptotics:
+\begin{enumerate}
+  \item The center-minimum threshold obeys $\gamma_{\mathrm{center}}^{\mathrm{HK}}(N) = \frac{N}{4\pi^2}[1 + (3-\pi^2/3)/N + O(N^{-2})]$, proving that the center-overlap miracle $\gamma_{\mathrm{center}} < \gamma_{\mathrm{BE}}^{\mathrm{HK},D_4}$ is \emph{unique to $N_* = 5$}.
+  \item $\gamma_{\mathrm{BE}}^{\mathrm{HK},D_4}(N)$ peaks at $N=10$ ($0.0974820$) and converges to the exact Douglas--Kazakov elliptic root $G'_{\mathrm{DK}}(0; A(k_*)) = \frac{48}{11}$ ($k_* = 0.3142872\dots$, $A_* = 10.379555\dots$):
+  \[
+    \gamma_{\mathrm{BE}}^{\mathrm{HK},D_4}(\infty) = 0.09634324560357747\dots \quad (4.9130\% \text{ below } 1/\pi^2,\; 9.2490\times\text{ Wilson } \mathbb{Z}^4).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Zero-Gap $SU(2)/SU(3)$ Proofs and Universal Single-Scale Action-Barrier Theorem]\label{thm:barrier}
+On $SU(2)$, the exact 3-link cubic endpoint satisfies $Q(1,c) = -(c+1)((c+4)^2 + 2) \le 0$ for all $c\in[-1,1]$ (equality uniquely at $c=-1$), certified with \texttt{mpmath.iv} across 100\% of $SU(2)$ and (via a singularity-free 9-monomial $(x,y)$ polynomial + 209 Weyl-alcove boxes) across 100\% of $SU(3)$ at $\gamma_{\mathrm{cert}} = 0.09638090$.
+Moreover, while 24-mirror RP heat-kernel-smoothed cone actions $W_\tau^{\mathrm{RP}}$ achieve unbounded local curvature $\gamma_{\mathrm{eff}} \to \infty$, \emph{every} smooth class action $V$ on $SU(N)$ satisfying 1-link BE $\operatorname{Hess}_{\mathrm{1-link}} V \succeq -\frac{N}{48}I$ obeys the sharp global barrier ceiling
+\begin{equation}
+  \Delta V := V(U_{\mathrm{anti}}) - V(I) \le \frac{\pi^2 N}{48} = \frac{\pi^2}{4}\Delta V_{\mathrm{Wilson}} = 2.467401\,\Delta V_{\mathrm{Wilson}}.
+\end{equation}
+Thus no single-scale triangle action can escape strong disorder ($\Delta V \le \frac{\pi^2 N}{48}$); weak coupling fundamentally requires multi-scale RG blocking.
+\end{theorem}
+
+\section{Pillar III: First Exact 4D Non-Abelian 1-Step $b=\sqrt{2}$ $Q^{\mathrm{OS}}$ Balaban RG}
+
+\begin{theorem}[Rank-Deficiency Resolution, Exact $O(k_c^4)$ Rational Tensors, and 1-Step Non-Abelian Shift]\label{thm:balaban}
+On the 4-site coarse cell of $D_4 \supset 2D_4^*$, hard 12-link delta blocking is rank-deficient ($\operatorname{rank} Q^{\mathrm{sym}}(k_c)\le 11$ across $\mathrm{BZ}$, rank $4$ at $\Gamma$; $\operatorname{rank} Q^{\mathrm{OS}}(\Gamma)=7$). Replacing it by Balaban's gauge-covariant Gaussian kernel $\exp(-\frac{\kappa}{2}\|A - Q(B)a\|^2)$ with exact internal-ghost fixing ($M_{\mathrm{int}}$ spectrum $\{8, 32, 32\}$) yields:
+\begin{enumerate}
+  \item \textbf{Exact All-Orders-$B$ Gauge Covariance \& Pointwise 1-Loop Factorization:} $\|Q(B)d_{0,\mathrm{int}}(B)\|_\infty \le 1.5\times 10^{-16}$ and $\Gamma_{\mathrm{fine}}(B) \equiv \Gamma_{\mathrm{UV}}^{(\kappa)}(B) + \Gamma_{\mathrm{coarse}}[H_{\mathrm{eff}}^{(\kappa)}](B)$ to $8.5\times 10^{-14}$ with strictly gapped, UV- and IR-finite $H_{\mathrm{UV}}^{(\kappa)}(B)$ at $m^2 = 0$.
+  \item \textbf{Exact Closed-Form $\mathbb{Q}$ $O(k_c^4)$ Tensors:} $C_4^{\mathrm{sym}}(\kappa) = (-\frac{2}{9} - \frac{16}{3\kappa})|k_c|^2(M_E+M_B)$ is 100\% $SO(4)$-isotropic for all $\kappa>0$; under $Q^{\mathrm{OS}}$, all four coefficients $c_{E0}, c_{Es}, c_{B0}, c_{Bs}$ share the exact isotropic pole $-\frac{16}{3\kappa}$ and optical denominator $5\kappa + 216$ with $\kappa\to\infty$ limits $\{2/15, -2/9, -26/45, -2/15\}$.
+  \item \textbf{Live 1-Step $b=\sqrt{2}$ Shift \& Speed-of-Light Renormalization:} $\Delta_{\mathrm{UV}}^{\mathrm{cov}}(1/g^2)/N$ crosses continuum $-b_0\ln 2 = -\frac{11}{48\pi^2}\ln 2 = -0.0160945$ at $\kappa^*\approx 3.55$ ($Q^{\mathrm{sym}}$) and $\kappa^*\approx 3.4$ ($Q^{\mathrm{OS}}$ avg). Crucially, $Q^{\mathrm{OS}}$ generates a finite 1-loop electric/magnetic split $\Delta(1/g_E^2)-\Delta(1/g_B^2) \in [-0.0045,-0.0128]\,N$, requiring a marginal speed-of-light counterterm $\xi = g_B/g_E$.
+  \item \textbf{Exponential Multi-Step Convergence ($n=0..5$):} $Q^{\mathrm{sym}}$ converges at rate $\sim b^{-2} = 1/2$ preserving $SO(4)$ $O(k^4)$ isotropy to $10^{-7}$; $Q^{\mathrm{OS}}$ converges every 2 steps at rate $\sim 1/4$ preserving exact $x_0 = 0$ OS-RP at all scales.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.47\textwidth,
+    height=5.0cm,
+    xlabel={$N$ in $SU(N)$},
+    ylabel={4D $D_4$ threshold $\gamma = \beta/N^2$},
+    title={Color-0 Decimation vs.\ DK $1/\pi^2$},
+    xmin=2, xmax=12,
+    ymin=0.085, ymax=0.170,
+    legend pos=south east,
+    grid=major,
+    tick label style={font=\footnotesize},
+    label style={font=\small},
+    title style={font=\small\bfseries},
+    legend style={font=\scriptsize}
+]
+\addplot[blue, very thick, mark=*] coordinates {(2,0.1345) (3,0.1425) (4,0.1503) (5,0.1539) (8,0.1578) (12,0.1592)};
+\addlegendentry{Color-0 HK Decim.}
+\addplot[black, dashed, very thick] coordinates {(2,0.10132) (12,0.10132)};
+\addlegendentry{DK $1/\pi^2$}
+\addplot[red, thick, mark=square*] coordinates {(2,0.09510) (3,0.09638) (4,0.09694) (5,0.09721) (8,0.09746) (10,0.09748) (12,0.09747)};
+\addlegendentry{1-Link HK BE}
+\end{axis}
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.47\textwidth,
+    height=5.0cm,
+    xlabel={Balaban blocking $\kappa$},
+    ylabel={1-step shift $\Delta_{\mathrm{UV}}^{\mathrm{cov}}(1/g^2)/N$},
+    title={1-Step $b=\sqrt{2}$ 4D $D_4$ RG Shift},
+    xmin=1, xmax=8,
+    ymin=-0.048, ymax=0.010,
+    legend pos=south east,
+    grid=major,
+    tick label style={font=\footnotesize},
+    label style={font=\small},
+    title style={font=\small\bfseries},
+    legend style={font=\scriptsize}
+]
+\addplot[blue, very thick, mark=*] coordinates {(1,-0.04291) (2,-0.02771) (3,-0.01927) (4,-0.01348) (8,-0.00004)};
+\addlegendentry{$Q^{\mathrm{sym}}$ (iso)}
+\addplot[orange, thick, mark=triangle*] coordinates {(1,-0.04030) (2,-0.02385) (3,-0.01453) (4,-0.00804) (8,0.00733)};
+\addlegendentry{$Q^{\mathrm{OS}}$ ($B_{12}$)}
+\addplot[red, thick, mark=diamond*] coordinates {(1,-0.04481) (2,-0.03043) (3,-0.02261) (4,-0.01733) (8,-0.00545)};
+\addlegendentry{$Q^{\mathrm{OS}}$ ($B_{01}$)}
+\addplot[black, dashed, very thick] coordinates {(1,-0.01609) (8,-0.01609)};
+\addlegendentry{Cont.\ $-b_0\ln 2$}
+\end{axis}
+\end{tikzpicture}
+\caption{Left: 4D $D_4$ Color-0 block decimation breaks Douglas--Kazakov $1/\pi^2$ unconditionally for all $SU(N)$ while 1-link HK BE remains strictly below $1/\pi^2$ ($\to 0.096343$). Right: live 1-step $b=\sqrt{2}$ Balaban UV-blocked coupling shift crossing continuum $-b_0\ln 2$ at $\kappa^*\approx 3.55$, with the $Q^{\mathrm{OS}}$ electric/magnetic split.}
+\end{figure}
+
+\end{document}
